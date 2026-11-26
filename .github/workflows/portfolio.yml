@@ -1,0 +1,48 @@
+name: portfolio
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/portfolio/**", ".github/workflows/portfolio.yml"]
+  pull_request:
+    paths: ["apps/portfolio/**", ".github/workflows/portfolio.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/portfolio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/portfolio/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_EVENTS_URL: ${{ vars.EVENTS_URL }}   # set in Phase 2
+
+      # Pull requests only build; pushes to main also deploy.
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/portfolio/out --project-name=${{ vars.CF_PAGES_PROJECT }} --branch=main
