@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (git-ignored). Lowercase letters, numbers, dashes.
+pages_project_name = "pauls-baby"
