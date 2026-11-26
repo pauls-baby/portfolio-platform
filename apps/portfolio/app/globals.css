@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  line-height: 1.6;
+}
+body { margin: 0; }
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+h1 { margin-bottom: 0; }
+.role { margin-top: 4px; opacity: 0.75; }
+.projects { list-style: none; padding: 0; }
+.projects li { margin-bottom: 20px; }
+.projects p { margin: 4px 0 0; }
+footer { margin-top: 48px; }
