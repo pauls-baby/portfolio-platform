@@ -1,0 +1,29 @@
+# Secrets and local config
+.env
+*.pem
+.kube/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log
+
+# Ansible
+infra/ansible/inventory.ini
+infra/ansible/.known_hosts
+*.retry
+
+# Node / Next.js
+node_modules/
+apps/portfolio/.next/
+apps/portfolio/out/
+apps/portfolio/next-env.d.ts
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
