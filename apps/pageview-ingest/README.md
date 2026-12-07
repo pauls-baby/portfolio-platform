@@ -79,6 +79,8 @@ docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --from-beginning --property print.key=true --max-messages 1
 ```
 
+To run the whole stack in containers instead, see [Run locally](../../README.md#run-locally) in the root README.
+
 ## Tests
 
 ```bash

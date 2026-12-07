@@ -59,6 +59,8 @@ curl -i -X POST localhost:8081/events -H 'Content-Type: text/plain' \
 docker compose exec postgres psql -U app -d pageviews -c "SELECT * FROM page_views;"
 ```
 
+To run the whole stack in containers instead, see [Run locally](../../README.md#run-locally) in the root README.
+
 ## Tests
 
 ```bash

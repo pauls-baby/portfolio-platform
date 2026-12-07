@@ -1,5 +1,6 @@
-# Local development stack. Start with:  docker compose up -d
-# Grows step by step: Kafka and PostgreSQL now, the services later.
+# Local development stack.
+#   docker compose up -d                          Kafka + PostgreSQL only (run the services with ./mvnw)
+#   docker compose --profile apps up -d --build   everything, services built as container images
 
 services:
   kafka:
@@ -70,6 +71,64 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # ---- The services (only with --profile apps) ----
+  pageview-ingest:
+    profiles: [apps]
+    build:
+      context: apps/pageview-ingest
+      dockerfile: ../spring-boot.Dockerfile
+    image: pageview-ingest:local
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: 8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    mem_limit: 384m
+    healthcheck: &health
+      test: ["CMD-SHELL", "wget -qO- http://localhost:$${PORT}/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  pageview-writer:
+    profiles: [apps]
+    build:
+      context: apps/pageview-writer
+      dockerfile: ../spring-boot.Dockerfile
+    image: pageview-writer:local
+    environment:
+      PORT: 8082
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      DB_URL: jdbc:postgresql://postgres:5432/pageviews
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    mem_limit: 384m
+    healthcheck: *health
+
+  pageview-stats:
+    profiles: [apps]
+    build:
+      context: apps/pageview-stats
+      dockerfile: ../spring-boot.Dockerfile
+    image: pageview-stats:local
+    ports:
+      - "8083:8083"
+    environment:
+      PORT: 8083
+      DB_URL: jdbc:postgresql://postgres:5432/pageviews
+    depends_on:
+      pageview-writer: # its migration creates the table
+        condition: service_healthy
+    mem_limit: 384m
+    healthcheck: *health
 
 volumes:
   pgdata:

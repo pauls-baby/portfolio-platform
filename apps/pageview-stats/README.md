@@ -75,6 +75,8 @@ curl -s localhost:8083/stats/top-pages
 
 The repository tests run the real SQL against PostgreSQL in a throwaway container (Testcontainers), pinned to the same version as `compose.yaml`. The table comes from `src/test/resources/schema.sql`, a copy of pageview-writer's migration. The controller tests are plain unit tests. Docker must be running.
 
+To run the whole stack in containers instead, see [Run locally](../../README.md#run-locally) in the root README.
+
 ## Design notes
 
 - **One owner per table.** pageview-writer creates and migrates `page_views`; this service only reads it. In Kubernetes it gets a read-only database user.
