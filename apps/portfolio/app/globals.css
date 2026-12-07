@@ -60,13 +60,13 @@ ul, ol { margin: 0; padding: 0; }
   border-bottom-color: var(--border); box-shadow: 0 12px 30px -20px rgba(0,0,0,.8); }
 @keyframes nav-in { from { transform: translateY(-100%); opacity: 0; } }
 .nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; gap: 28px; transition: padding .4s var(--ease); }
-.nav.scrolled .nav-inner { padding: 11px 24px; }
-.brand { font-family: var(--font-head); font-size: 1.35rem; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+.nav.scrolled .nav-inner { padding-block: 11px; }
+.brand { flex-shrink: 0; white-space: nowrap; font-family: var(--font-head); font-size: 1.35rem; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
 .brand span { display: inline-block; color: var(--gold); }
 .brand:hover span { animation: hop .6s var(--ease); }
 @keyframes hop { 40% { transform: translateY(-7px); } }
 /* links sit in a glass capsule; the section you're reading is highlighted */
-.nav-links { display: flex; gap: 2px; margin-left: auto; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,255,255,.03);
+.nav-links { position: relative; min-width: 0; display: flex; gap: 2px; margin-left: auto; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255,255,255,.03);
   overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .nav-links::-webkit-scrollbar { display: none; }
 .nav-links a { padding: 6px 14px; border-radius: 999px; color: var(--muted); font-size: .88rem; letter-spacing: .02em; transition: color .3s, background .3s; }
@@ -170,8 +170,8 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
 @keyframes scroll { to { transform: translateX(-50%); } }
 .tech { display: flex; align-items: center; gap: 10px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; font-size: .9rem; color: var(--muted); transition: color .3s, border-color .3s; }
 .tech img { width: 20px; height: 20px; }
-/* AWS logo has dark lettering: flip it light for the dark theme */
-img[src*="amazonwebservices"] { filter: invert(1) hue-rotate(180deg); }
+/* these logos are black/dark navy: flip them light for the dark theme */
+img[src$="/aws.svg"], img[src$="/kafka.svg"], img[src$="/nextjs.svg"] { filter: invert(1) hue-rotate(180deg); }
 .tech { color: var(--text); }
 .tech:hover { border-color: var(--gold-line); }
 .tech img.hidden, .chip-float img.hidden { display: none; }
@@ -277,6 +277,7 @@ img[src*="amazonwebservices"] { filter: invert(1) hue-rotate(180deg); }
 }
 @media (max-width: 760px) { .g2-fixed { grid-template-columns: 1fr; } .groups { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
+  .nav-inner { gap: 14px; padding-inline: 16px; }
   .section { padding-top: 90px; }
   .portrait { width: 210px; height: 210px; }
   .chip-float.f2, .chip-float.f4 { display: none; }

@@ -44,7 +44,19 @@ export default function ScrollFx() {
     const nav = document.querySelector('.nav');
     const links = new Map<string, HTMLAnchorElement>();
     document.querySelectorAll<HTMLAnchorElement>('.nav-links a').forEach((a) => links.set(a.hash.slice(1), a));
-    const setActive = (id: string | null) => links.forEach((a, key) => a.classList.toggle('active', key === id));
+    const linkBar = document.querySelector<HTMLElement>('.nav-links');
+    let activeId: string | null = null;
+    const setActive = (id: string | null) => {
+      if (id === activeId) return;
+      activeId = id;
+      links.forEach((a, key) => a.classList.toggle('active', key === id));
+      // On narrow screens the links scroll sideways: bring the active one into view
+      const a = id ? links.get(id) : null;
+      if (linkBar && linkBar.scrollWidth > linkBar.clientWidth) {
+        const left = a ? a.offsetLeft - (linkBar.clientWidth - a.offsetWidth) / 2 : 0;
+        linkBar.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    };
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? window.scrollY / max : 0;
