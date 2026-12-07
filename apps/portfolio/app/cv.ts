@@ -8,12 +8,12 @@ export const profile = {
   availability: 'Available full-time from June 2027',
   mobility: 'Open to relocation & remote',
   email: 'paulsbaby46@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/pauls-baby',
+  linkedin: 'https://www.linkedin.com/in/pauls-baby/',
   github: 'https://github.com/pauls-baby',
   photo: '/profile.jpg', // file in apps/portfolio/public/
   cvPdf: '', // e.g. '/Pauls-Baby-CV.pdf' (a public copy without phone/address)
   intro:
-    'DevOps / Platform Engineer with 3 years at a BillDesk subsidiary in payments. I turn infrastructure into code, pipelines into routine and metrics into answers.',
+    'Three years of engineering at a BillDesk subsidiary in payments, most of it on CI/CD, observability and cloud infrastructure. I turn infrastructure into code, pipelines into routine and metrics into answers.',
   summary:
     'Software engineer moving into DevOps and platform engineering. At Hatio Innovations (a BillDesk subsidiary) I spent a year as a full-stack developer, then built CI/CD pipelines, observability (Prometheus, Grafana, Loki, OpenTelemetry, Jaeger) and secrets management (AWS Secrets Manager) for a Kafka microservices platform up to UAT, and conducted large-scale load testing for a Spring Batch system. I am completing an M.Sc. in Automation & Robotics at TU Dortmund (graduating June 2027) and building a fully reproducible platform behind this website.',
 };
@@ -34,29 +34,29 @@ export const stats = [
   { text: 'v1.0.52', label: "my fix shipped in Confluent's AWS plugin" },
 ];
 
-const D = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons';
+// Logos are self-hosted in public/icons/ (downloaded once with scripts/fetch-icons.sh)
+const I = '/icons';
 export const tech: { name: string; icon: string }[] = [
-  { name: 'AWS', icon: `${D}/amazonwebservices/amazonwebservices-original-wordmark.svg` },
-  { name: 'Terraform', icon: `${D}/terraform/terraform-original.svg` },
-  { name: 'Ansible', icon: `${D}/ansible/ansible-original.svg` },
-  { name: 'Docker', icon: `${D}/docker/docker-original.svg` },
-  { name: 'Kubernetes', icon: `${D}/kubernetes/kubernetes-original.svg` },
-  { name: 'Helm', icon: `${D}/helm/helm-original.svg` },
-  { name: 'GitHub Actions', icon: `${D}/githubactions/githubactions-original.svg` },
-  { name: 'GitLab CI/CD', icon: `${D}/gitlab/gitlab-original.svg` },
-  { name: 'Prometheus', icon: `${D}/prometheus/prometheus-original.svg` },
-  { name: 'Grafana', icon: `${D}/grafana/grafana-original.svg` },
-  { name: 'Kafka', icon: `${D}/apachekafka/apachekafka-original.svg` },
-  { name: 'Java', icon: `${D}/java/java-original.svg` },
-  { name: 'Spring Boot', icon: `${D}/spring/spring-original.svg` },
-  { name: 'Python', icon: `${D}/python/python-original.svg` },
-  { name: 'PyTorch', icon: `${D}/pytorch/pytorch-original.svg` },
-  { name: 'TypeScript', icon: `${D}/typescript/typescript-original.svg` },
-  { name: 'PostgreSQL', icon: `${D}/postgresql/postgresql-original.svg` },
-  { name: 'Linux', icon: `${D}/linux/linux-original.svg` },
-  { name: 'Next.js', icon: `${D}/nextjs/nextjs-original.svg` },
+  { name: 'AWS', icon: `${I}/aws.svg` },
+  { name: 'Terraform', icon: `${I}/terraform.svg` },
+  { name: 'Ansible', icon: `${I}/ansible.svg` },
+  { name: 'Docker', icon: `${I}/docker.svg` },
+  { name: 'Kubernetes', icon: `${I}/kubernetes.svg` },
+  { name: 'Helm', icon: `${I}/helm.svg` },
+  { name: 'GitHub Actions', icon: `${I}/githubactions.svg` },
+  { name: 'GitLab CI/CD', icon: `${I}/gitlab.svg` },
+  { name: 'Prometheus', icon: `${I}/prometheus.svg` },
+  { name: 'Grafana', icon: `${I}/grafana.svg` },
+  { name: 'Kafka', icon: `${I}/kafka.svg` },
+  { name: 'Java', icon: `${I}/java.svg` },
+  { name: 'Spring Boot', icon: `${I}/spring.svg` },
+  { name: 'Python', icon: `${I}/python.svg` },
+  { name: 'PyTorch', icon: `${I}/pytorch.svg` },
+  { name: 'TypeScript', icon: `${I}/typescript.svg` },
+  { name: 'PostgreSQL', icon: `${I}/postgresql.svg` },
+  { name: 'Linux', icon: `${I}/linux.svg` },
+  { name: 'Next.js', icon: `${I}/nextjs.svg` },
 ];
-
 export const skills = [
   { group: 'Cloud & Infrastructure', emoji: '☁️', color: 'var(--c1)', items: ['AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'Helm', 'Tyk'] },
   { group: 'CI/CD', emoji: '🚀', color: 'var(--c2)', items: ['Git', 'GitLab CI/CD', 'GitHub Actions'] },

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import ScrollFx from '@/components/ScrollFx';
 import Tracker from '@/components/Tracker';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const space = Space_Grotesk({ subsets: ['latin'], variable: '--font-space', display: 'swap' });
+// 'opsz' turns on Inter's optical sizes: big headings automatically use the Inter Display cut
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', axes: ['opsz'] });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-jb', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -24,11 +24,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${space.variable} ${mono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
       <body>
         {/* Without JavaScript, show everything instead of waiting for scroll animations */}
         <noscript>
-          <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
+          <style>{'.reveal{opacity:1!important;transform:none!important;filter:none!important}.kicker::after{transform:none!important}'}</style>
         </noscript>
         <Tracker />
         <ScrollFx />

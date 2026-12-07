@@ -23,8 +23,17 @@ const navLinks = [
   ['education', 'Education'],
 ] as const;
 
-// Small helper for staggered reveal delays
+// Staggered reveal delays and two-digit numbering ("01", "02", …)
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
+const num = (i: number) => String(i + 1).padStart(2, '0');
+// Muted accent colours, cycled across skill groups and project cards
+const accents = ['var(--gold)', 'var(--teal)', 'var(--blue)', 'var(--rose)', 'var(--sage)'];
+const accent = (i: number, ms = 0) =>
+  ({ '--accent': accents[i % accents.length], '--d': `${ms}ms` }) as React.CSSProperties;
+// The four chips floating around the photo
+const floatChips = ['Kubernetes', 'Terraform', 'AWS', 'Linux'].map(
+  (name) => tech.find((t) => t.name === name) ?? { name, icon: '' },
+);
 
 export default function Home() {
   return (
@@ -32,21 +41,21 @@ export default function Home() {
       <div className="progress" id="progress" />
       <div className="bg" aria-hidden="true">
         <div className="grid-bg" />
-        <div className="blob b1" />
-        <div className="blob b2" />
-        <div className="blob b3" />
+        <div className="glow" />
+        <div className="glow g2" />
+        <div className="glow g3" />
       </div>
 
       {/* ---------- Navigation ---------- */}
       <nav className="nav">
         <div className="nav-inner">
-          <a className="brand" href="#top">PB.</a>
+          <a className="brand" href="#top">PB<span>.</span></a>
           <div className="nav-links">
             {navLinks.map(([id, label]) => (
               <a key={id} href={`#${id}`}>{label}</a>
             ))}
           </div>
-          <a className="nav-cta" href="#contact">Let&apos;s talk</a>
+          <a className="nav-cta" href="#contact">Get in touch</a>
         </div>
       </nav>
 
@@ -59,14 +68,16 @@ export default function Home() {
               {profile.availability}
             </span>
             <h1 className="reveal" style={delay(100)}>
-              Hi, I&apos;m <span className="grad-text">{profile.firstName}</span> <span className="wave">👋</span>
+              Pauls <span className="accent">Baby</span>
             </h1>
-            <div className="typer reveal" style={delay(200)}>
+            <p className="hero-title reveal" style={delay(180)}>{profile.title}</p>
+            <div className="typer reveal" style={delay(240)}>
               I build <Typer words={typerWords} />
             </div>
-            <p className="hero-sub reveal" style={delay(300)}>{profile.intro}</p>
-            <div className="cta reveal" style={delay(400)}>
-              <a className="btn btn-primary" href="#projects">View my work →</a>
+            <p className="hero-sub reveal" style={delay(320)}>{profile.intro}</p>
+            <div className="rule reveal" style={delay(380)} />
+            <div className="cta reveal" style={delay(440)}>
+              <a className="btn btn-primary" href="#projects">View my work</a>
               <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
               <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
               {profile.cvPdf && (
@@ -76,22 +87,18 @@ export default function Home() {
           </div>
 
           <div className="hero-visual reveal" style={delay(300)}>
-            <div className="avatar-ring">
-              <div className="avatar">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={profile.photo} alt={`Photo of ${profile.name}`} />
-              </div>
+            <div className="portrait">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={profile.photo} alt={`Photo of ${profile.name}`} />
             </div>
-            <span className="chip-float f1">☸ Kubernetes</span>
-            <span className="chip-float f2">🏗 Terraform</span>
-            <span className="chip-float f3">☁️ AWS</span>
-            <span className="chip-float f4">🐧 Linux</span>
+            {floatChips.map((c, i) => (
+              <span key={c.name} className={`chip-float f${i + 1}`}>
+                <TechIcon src={c.icon} name={c.name} />
+                {c.name}
+              </span>
+            ))}
             <div className="terminal" aria-hidden="true">
-              <div className="term-bar">
-                <i style={{ background: '#ff5f57' }} />
-                <i style={{ background: '#febc2e' }} />
-                <i style={{ background: '#28c840' }} />
-              </div>
+              <div className="term-bar"><i /><i /><i /></div>
               <div className="term-body">
                 <p className="cmd" style={{ animationDelay: '.8s' }}>terraform apply</p>
                 <p className="dim" style={{ animationDelay: '1.4s' }}>Apply complete! 9 added</p>
@@ -107,9 +114,9 @@ export default function Home() {
         </section>
 
         {/* ---------- Stats ---------- */}
-        <div className="grid g4 stats">
-          {stats.map((s, i) => (
-            <div key={s.label} className="card stat reveal" style={delay(i * 100)}>
+        <div className="grid g4 stats reveal">
+          {stats.map((s) => (
+            <div key={s.label} className="stat">
               {'value' in s && s.value !== undefined ? (
                 <strong data-count={s.value} data-prefix={s.prefix} data-suffix={s.suffix}>
                   {`${s.prefix}${s.value}${s.suffix}`}
@@ -122,7 +129,7 @@ export default function Home() {
           ))}
         </div>
 
-        {/* ---------- Tech marquee (two rows, opposite directions) ---------- */}
+        {/* ---------- Tech marquee ---------- */}
         {[tech, [...tech].reverse()].map((row, r) => (
           <div key={r} className={`marquee${r ? ' reverse' : ''}`} aria-hidden={r === 1}>
             <div className="marquee-track">
@@ -138,25 +145,22 @@ export default function Home() {
 
         {/* ---------- About ---------- */}
         <section id="about" className="section">
-          <span className="kicker reveal">{'// about me'}</span>
+          <span className="kicker reveal">01 · About</span>
           <h2 className="section-title reveal">
-            Infrastructure that <span className="grad-text">builds itself</span>
+            Infrastructure that <span className="accent">builds itself</span>
           </h2>
           <div className="about">
             <p className="lead reveal" style={delay(100)}>{profile.summary}</p>
-            <div className="facts">
+            <div className="facts reveal" style={delay(200)}>
               {[
-                ['📍', 'Based in', profile.location, 'rgba(124,92,255,.18)'],
-                ['🗓', 'Availability', 'Full-time from June 2027', 'rgba(34,211,238,.18)'],
-                ['✈️', 'Mobility', profile.mobility, 'rgba(244,114,182,.18)'],
-                ['💬', 'Languages', 'English C1 · German B1', 'rgba(251,191,36,.18)'],
-              ].map(([icon, label, value, bg], i) => (
-                <div key={label} className="card fact reveal" style={delay(150 + i * 80)}>
-                  <span className="ico" style={{ background: bg }}>{icon}</span>
-                  <div>
-                    <small>{label}</small>
-                    <b>{value}</b>
-                  </div>
+                ['Based in', profile.location],
+                ['Availability', 'Full-time from June 2027'],
+                ['Mobility', profile.mobility],
+                ['Languages', 'English C1 · German B1'],
+              ].map(([label, value]) => (
+                <div key={label} className="fact">
+                  <small>{label}</small>
+                  <b>{value}</b>
                 </div>
               ))}
             </div>
@@ -165,15 +169,14 @@ export default function Home() {
 
         {/* ---------- Skills ---------- */}
         <section id="skills" className="section">
-          <span className="kicker reveal">{'// toolbox'}</span>
+          <span className="kicker reveal">02 · Skills</span>
           <h2 className="section-title reveal">
-            What I <span className="grad-text">work with</span>
+            What I <span className="accent">work with</span>
           </h2>
-          <div className="grid g2-fixed" style={{ marginTop: 30 }}>
+          <div className="grid g2-fixed" style={{ marginTop: 34 }}>
             {skills.map((s, i) => (
-              <div key={s.group} className="card skill-card reveal" style={delay(i * 100)}>
-                <span className="bar" style={{ background: s.color }} />
-                <h3><span className="emoji">{s.emoji}</span>{s.group}</h3>
+              <div key={s.group} className="card skill-card reveal" style={accent(i, i * 100)}>
+                <h3><span className="num">{num(i)}</span>{s.group}</h3>
                 <ul className="chips">
                   {s.items.map((item) => <li key={item}>{item}</li>)}
                 </ul>
@@ -184,9 +187,9 @@ export default function Home() {
 
         {/* ---------- Experience ---------- */}
         <section id="experience" className="section">
-          <span className="kicker reveal">{'// experience'}</span>
+          <span className="kicker reveal">03 · Experience</span>
           <h2 className="section-title reveal">
-            Where I&apos;ve <span className="grad-text">shipped</span>
+            Where I&apos;ve <span className="accent">shipped</span>
           </h2>
           <ol className="timeline reveal">
             {experience.map((job) => (
@@ -225,7 +228,7 @@ export default function Home() {
                   </div>
                   <span className="period">{l.period}</span>
                 </div>
-                <ul className="bullets" style={{ marginTop: 16 }}>
+                <ul className="bullets" style={{ marginTop: 18 }}>
                   {l.bullets.map((b) => <li key={b}>{b}</li>)}
                 </ul>
               </div>
@@ -235,14 +238,14 @@ export default function Home() {
 
         {/* ---------- Projects ---------- */}
         <section id="projects" className="section">
-          <span className="kicker reveal">{'// projects'}</span>
+          <span className="kicker reveal">04 · Projects</span>
           <h2 className="section-title reveal">
-            Things I&apos;ve <span className="grad-text">built</span>
+            Things I&apos;ve <span className="accent">built</span>
           </h2>
 
           <div className="card featured reveal">
             <div>
-              <span className="badge">● {featured.status}</span>
+              <span className="badge">{featured.status}</span>
               <h3>{featured.name}</h3>
               <p>{featured.description}</p>
               <ul className="chips sm">
@@ -257,14 +260,12 @@ export default function Home() {
             <Architecture />
           </div>
 
-          <div className="grid g3" style={{ marginTop: 24 }}>
+          <div className="grid g3" style={{ marginTop: 22 }}>
             {projects.map((p, i) => (
-              <article key={p.name} className="card project reveal" style={delay(i * 100)}>
-                <span className="icon" style={{ background: `color-mix(in srgb, ${p.color} 22%, transparent)` }}>
-                  {p.emoji}
-                </span>
+              <article key={p.name} className="card project reveal" style={accent(i + 1, i * 100)}>
+                <span className="num">{num(i)}</span>
                 <h3>{p.name}</h3>
-                <span className="period" style={{ alignSelf: 'flex-start', marginTop: 8 }}>{p.period}</span>
+                <span className="period">{p.period}</span>
                 <p>{p.description}</p>
                 <ul className="chips sm">
                   {p.tags.map((t) => <li key={t}>{t}</li>)}
@@ -283,28 +284,25 @@ export default function Home() {
 
         {/* ---------- Education & languages ---------- */}
         <section id="education" className="section">
-          <span className="kicker reveal">{'// education'}</span>
+          <span className="kicker reveal">05 · Education</span>
           <h2 className="section-title reveal">
-            Always <span className="grad-text">learning</span>
+            Always <span className="accent">learning</span>
           </h2>
-          <div className="grid g3" style={{ marginTop: 30 }}>
+          <div className="grid g3" style={{ marginTop: 34 }}>
             {education.map((e, i) => (
               <div key={e.degree} className="card edu reveal" style={delay(i * 100)}>
-                <span className="icon" style={{ background: 'rgba(124,92,255,.18)' }}>{e.emoji}</span>
-                <div>
-                  <h3>{e.degree}</h3>
-                  <div className="company"><small>{e.school}</small></div>
-                  <div className="meta">{e.period}</div>
-                  {e.detail && <p>{e.detail}</p>}
-                </div>
+                <h3>{e.degree}</h3>
+                <div className="company">{e.school}</div>
+                <div className="meta">{e.period}</div>
+                {e.detail && <p>{e.detail}</p>}
               </div>
             ))}
-            <div className="card lang-card reveal" style={delay(200)}>
-              <h3>🌍 Languages</h3>
-              {languages.map((l) => (
+            <div className="card reveal" style={delay(200)}>
+              <h3>Languages</h3>
+              {languages.map((l, i) => (
                 <div key={l.name}>
                   <div className="lang"><b>{l.name}</b><span style={{ color: 'var(--muted)' }}>{l.level}</span></div>
-                  <div className="meter">
+                  <div className={`meter m${i + 1}`}>
                     <i style={{ '--w': `${l.percent}%` } as React.CSSProperties} />
                   </div>
                 </div>
@@ -315,16 +313,16 @@ export default function Home() {
 
         {/* ---------- Contact ---------- */}
         <section id="contact" className="contact reveal">
-          <span className="kicker">{"// what's next"}</span>
+          <span className="kicker">Contact</span>
           <h2>
-            Let&apos;s build something <span className="grad-text">reliable</span>.
+            Let&apos;s build something <span className="accent">reliable</span>.
           </h2>
           <p className="lead">
             I&apos;m looking for a full-time DevOps, Platform or Cloud Engineering role from June 2027 — in Germany,
             elsewhere in Europe, or remote.
           </p>
           <div className="cta">
-            <a className="btn btn-primary" href={`mailto:${profile.email}`}>✉ {profile.email}</a>
+            <a className="btn btn-primary" href={`mailto:${profile.email}`}>{profile.email}</a>
             <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
             <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
           </div>
