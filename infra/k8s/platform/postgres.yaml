@@ -1,0 +1,35 @@
+# PostgreSQL for the pipeline, managed by the CloudNativePG operator (namespace "portfolio").
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pageviews-db
+  namespace: portfolio
+spec:
+  instances: 1 # one VM: no replica to fail over to; backups come later
+  imageName: ghcr.io/cloudnative-pg/postgresql:17 # same major version as compose.yaml
+  storage:
+    size: 1Gi
+  resources:
+    requests: { memory: 256Mi, cpu: 50m }
+    limits: { memory: 256Mi }
+  postgresql:
+    parameters:
+      shared_buffers: 64MB
+      max_connections: "30"
+
+  # Creates database "pageviews" owned by user "writer".
+  # The operator generates its password into the secret "pageviews-db-app".
+  bootstrap:
+    initdb:
+      database: pageviews
+      owner: writer
+
+  # A separate, read-only user for pageview-stats (least privilege)
+  managed:
+    roles:
+      - name: stats_reader
+        ensure: present
+        login: true
+        inRoles: [pg_read_all_data]
+        passwordSecret:
+          name: stats-reader-credentials
