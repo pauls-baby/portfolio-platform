@@ -10,7 +10,7 @@ export default function Architecture() {
         </linearGradient>
       </defs>
 
-      {/* flows: Portfolio → Tyk → ingest-api → Kafka → consumer → PostgreSQL → stats-api */}
+      {/* flows: Portfolio → Tyk → pageview-ingest → Kafka → pageview-writer → PostgreSQL → pageview-stats */}
       <path className="flow" d="M110 50 H140" />
       <path className="flow" d="M240 50 H270" />
       <path className="flow" d="M370 50 H400" />
@@ -26,12 +26,12 @@ export default function Architecture() {
       <g className="node">
         <rect x="140" y="25" width="100" height="50" rx="10" />
         <text x="190" y="48">Tyk</text>
-        <text className="sub" x="190" y="64">API gateway</text>
+        <text className="sub" x="190" y="64">rate limits</text>
       </g>
       <g className="node">
         <rect x="270" y="25" width="100" height="50" rx="10" />
-        <text x="320" y="48">ingest-api</text>
-        <text className="sub" x="320" y="64">Spring Boot</text>
+        <text x="320" y="48">Ingest</text>
+        <text className="sub" x="320" y="64">pageview-ingest</text>
       </g>
       <g className="node kafka">
         <rect x="400" y="25" width="110" height="50" rx="10" />
@@ -40,8 +40,8 @@ export default function Architecture() {
       </g>
       <g className="node">
         <rect x="400" y="150" width="110" height="50" rx="10" />
-        <text x="455" y="173">consumer</text>
-        <text className="sub" x="455" y="189">Spring Boot</text>
+        <text x="455" y="173">Writer</text>
+        <text className="sub" x="455" y="189">pageview-writer</text>
       </g>
       <g className="node">
         <rect x="270" y="150" width="100" height="50" rx="10" />
@@ -50,12 +50,12 @@ export default function Architecture() {
       </g>
       <g className="node">
         <rect x="140" y="150" width="100" height="50" rx="10" />
-        <text x="190" y="173">stats-api</text>
-        <text className="sub" x="190" y="189">live counts</text>
+        <text x="190" y="173">Stats API</text>
+        <text className="sub" x="190" y="189">pageview-stats</text>
       </g>
 
       <text className="arch-note" x="270" y="235">
-        k3s on Azure (ARM) · Terraform · Ansible · Helm · OpenTelemetry → Grafana
+        Spring Boot · Kubernetes · Helm · OpenTelemetry → Grafana · Terraform · Ansible
       </text>
     </svg>
   );

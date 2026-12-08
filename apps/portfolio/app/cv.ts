@@ -104,8 +104,8 @@ export const featured = {
   name: 'Portfolio Platform',
   status: 'In progress',
   description:
-    'The infrastructure I am building behind this website: page views flow through an API gateway and Kafka into PostgreSQL, on a k3s cluster that Terraform and Ansible build from scratch. Multi-arch CI/CD with GitHub Actions, OpenTelemetry tracing into Grafana.',
-  tags: ['Terraform', 'Ansible', 'k3s', 'Helm', 'GitHub Actions', 'Kafka', 'Spring Boot', 'Grafana'],
+    'The infrastructure I am building behind this website: page views pass a Tyk API gateway, flow through Kafka and are stored in PostgreSQL by three Spring Boot services on Kubernetes (Strimzi, CloudNativePG, Helm). Every request is traced end to end with OpenTelemetry into Grafana Cloud; CI tests against real containers and builds multi-arch images. Next: k3s on Azure, built by Terraform and Ansible.',
+  tags: ['Kubernetes', 'Helm', 'Kafka', 'Spring Boot', 'Tyk', 'OpenTelemetry', 'Grafana', 'GitHub Actions', 'Terraform'],
   links: [{ label: 'View the code', href: 'https://github.com/pauls-baby/portfolio-platform' }],
 };
 
