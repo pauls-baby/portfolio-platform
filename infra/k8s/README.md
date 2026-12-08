@@ -5,6 +5,8 @@ Everything that runs the pipeline on Kubernetes. Tested locally on [k3d](https:/
 ```
 browser → Traefik (Ingress) → Tyk gateway → pageview-ingest → Kafka (Strimzi) → pageview-writer → PostgreSQL (CloudNativePG)
                                           → pageview-stats ─────────────────────────────────────────→ (read-only user)
+
+all of them ──OpenTelemetry──► collector ──► Grafana Cloud
 ```
 
 Two layers, installed in order:
@@ -12,7 +14,7 @@ Two layers, installed in order:
 | Layer | Folder | What it contains |
 |---|---|---|
 | Platform | [`platform/`](platform) | Strimzi and CloudNativePG operators, the Kafka cluster with the `page-views` topic, PostgreSQL with a writer and a read-only user |
-| Application | [`charts/pageview/`](charts/pageview) | Helm chart: the three services, the Tyk gateway with Redis, and the Ingress |
+| Application | [`charts/pageview/`](charts/pageview) | Helm chart: the three services, the Tyk gateway with Redis, the OpenTelemetry collector, and the Ingress |
 
 ## Namespaces
 
@@ -20,7 +22,7 @@ Two layers, installed in order:
 |---|---|
 | `kafka` | Strimzi operator, Kafka cluster `events` |
 | `cnpg-system` | CloudNativePG operator |
-| `portfolio` | PostgreSQL cluster `pageviews-db`, the services, Tyk, Redis |
+| `portfolio` | PostgreSQL cluster `pageviews-db`, the services, Tyk, Redis, OpenTelemetry collector |
 
 ## Local cluster
 
@@ -32,6 +34,9 @@ k3d cluster create portfolio --servers 1 --agents 0 -p "8080:80@loadbalancer"
 
 # Platform: operators (pinned versions), Kafka, PostgreSQL, generated passwords
 bash infra/k8s/platform/install.sh
+
+# Grafana Cloud credentials for the collector (see infra/observability/README.md),
+# or skip observability with --set observability.enabled=false below
 
 # Application
 helm upgrade --install pageview infra/k8s/charts/pageview --namespace portfolio --wait --timeout 5m
@@ -58,6 +63,8 @@ Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
 | `gateway.tlsSecret` | empty | TLS certificate secret for that host (HTTPS) |
 | `gateway.apis.*.ratePerSecond` | `20` | gateway rate limit per API, across all clients |
 | `services.*.memory` | `384Mi` | memory request and limit per service |
+| `observability.enabled` | `true` | OpenTelemetry collector and trace/metric export (needs the `grafana-cloud-otlp` secret) |
+| `observability.environment` | `local` | `deployment.environment` attribute shown in Grafana |
 
 ## Design notes
 
@@ -66,4 +73,5 @@ Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
 - **No passwords in git.** CloudNativePG generates the writer's password; `install.sh` generates the read-only user's password inside the cluster; the chart generates Tyk's admin secret once and keeps it.
 - **Least privilege.** pageview-stats connects with a read-only database user. Pods run as non-root with no privilege escalation, all Linux capabilities dropped and (for the services) a read-only root filesystem.
 - **Gateway in front.** Tyk enforces rate limits and a request size limit before traffic reaches the JVMs; its admin API is on a port that is never exposed.
-- **Sized for one small VM.** Memory limits: services 384 MiB each, Kafka 768 MiB, PostgreSQL 256 MiB, Tyk 192 MiB, Redis 64 MiB.
+- **Observable.** Every component reports to one in-cluster OpenTelemetry collector, the only holder of the Grafana credentials. See [infra/observability](../observability/README.md).
+- **Sized for one small VM.** Memory limits: services 384 MiB each, Kafka 768 MiB, PostgreSQL 256 MiB, Tyk 192 MiB, collector 128 MiB, Redis 64 MiB.
