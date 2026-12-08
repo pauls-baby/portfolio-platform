@@ -14,6 +14,8 @@ data:
         protocols:
           http:
             endpoint: 0.0.0.0:4318
+          grpc: # used by the Tyk gateway
+            endpoint: 0.0.0.0:4317
     processors:
       # Drop data instead of crashing if the backend is slow or unreachable
       memory_limiter:
@@ -67,6 +69,8 @@ spec:
           ports:
             - name: otlp-http
               containerPort: 4318
+            - name: otlp-grpc
+              containerPort: 4317
           env:
             - name: GRAFANA_OTLP_ENDPOINT
               valueFrom:
@@ -106,4 +110,7 @@ spec:
     - name: otlp-http
       port: 4318
       targetPort: otlp-http
+    - name: otlp-grpc
+      port: 4317
+      targetPort: otlp-grpc
 {{- end }}

@@ -21,6 +21,15 @@ data:
         "policy_record_name": "/opt/tyk-gateway/policies/policies.json"
       },
       "enable_analytics": false,
+      {{- if .Values.observability.enabled }}
+      "opentelemetry": {
+        "traces": {
+          "enabled": true,
+          "exporter": "grpc",
+          "endpoint": "otel-collector:4317"
+        }
+      },
+      {{- end }}
       "hash_keys": true
     }
   policies.json: "{}"
@@ -41,6 +50,7 @@ data:
       "org_id": "portfolio",
       "active": true,
       "use_keyless": true,
+      "detailed_tracing": true,
       "proxy": {
         "listen_path": "{{ $api.listenPath }}",
         "target_url": "{{ $api.target }}",
@@ -94,7 +104,7 @@ spec:
         {{- include "pageview.labels" $ctx | nindent 8 }}
       annotations:
         # Restart the gateway when its configuration or APIs change
-        checksum/config: {{ printf "%s%s" (toJson $g.apis) (toJson $g.image) | sha256sum }}
+        checksum/config: {{ printf "%s%s%s" (toJson $g.apis) (toJson $g.image) (toJson .Values.observability) | sha256sum }}
     spec:
       containers:
         - name: gateway
