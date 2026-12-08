@@ -1,0 +1,159 @@
+{{- $g := .Values.gateway }}
+{{- $ctx := dict "root" $ "name" "tyk-gateway" }}
+# ---------- Tyk configuration ----------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tyk-gateway-config
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+data:
+  tyk.conf: |
+    {
+      "listen_port": 8080,
+      "control_api_port": 9696,
+      "template_path": "/opt/tyk-gateway/templates",
+      "app_path": "/opt/tyk-gateway/apps",
+      "use_db_app_configs": false,
+      "storage": { "type": "redis", "host": "tyk-redis", "port": 6379 },
+      "policies": {
+        "policy_source": "file",
+        "policy_record_name": "/opt/tyk-gateway/policies/policies.json"
+      },
+      "enable_analytics": false,
+      "hash_keys": true
+    }
+  policies.json: "{}"
+---
+# One file per API (Tyk "classic" API definitions, loaded from disk; no dashboard needed)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tyk-gateway-apis
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+data:
+  {{- range $name, $api := $g.apis }}
+  {{ $name }}.json: |
+    {
+      "name": "{{ $name }}",
+      "api_id": "{{ $name }}",
+      "org_id": "portfolio",
+      "active": true,
+      "use_keyless": true,
+      "proxy": {
+        "listen_path": "{{ $api.listenPath }}",
+        "target_url": "{{ $api.target }}",
+        "strip_listen_path": false
+      },
+      "global_rate_limit": { "rate": {{ $api.ratePerSecond }}, "per": 1 },
+      "version_data": {
+        "not_versioned": true,
+        "default_version": "Default",
+        "versions": {
+          "Default": {
+            "name": "Default",
+            "global_size_limit": {{ $api.maxBodyBytes }}
+          }
+        }
+      }
+    }
+  {{- end }}
+---
+# Secret for Tyk's control API: generated once, kept across upgrades
+{{- $existing := lookup "v1" "Secret" .Release.Namespace "tyk-gateway-secret" }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tyk-gateway-secret
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+type: Opaque
+data:
+  {{- if $existing }}
+  secret: {{ index $existing.data "secret" }}
+  {{- else }}
+  secret: {{ randAlphaNum 32 | b64enc }}
+  {{- end }}
+---
+# ---------- Tyk gateway ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tyk-gateway
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "pageview.selectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pageview.labels" $ctx | nindent 8 }}
+      annotations:
+        # Restart the gateway when its configuration or APIs change
+        checksum/config: {{ printf "%s%s" (toJson $g.apis) (toJson $g.image) | sha256sum }}
+    spec:
+      containers:
+        - name: gateway
+          image: {{ $g.image }}
+          ports:
+            - name: http
+              containerPort: 8080
+            # Control API and health check; not part of the Service, so not reachable from outside the pod
+            - name: control
+              containerPort: 9696
+          env:
+            - name: TYK_GW_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tyk-gateway-secret
+                  key: secret
+          resources:
+            requests: { memory: {{ $g.memory }}, cpu: 50m }
+            limits: { memory: {{ $g.memory }} }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # With a separate control port, Tyk serves its health check (/hello) there
+          readinessProbe:
+            httpGet: { path: /hello, port: control }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /hello, port: control }
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: config
+              mountPath: /opt/tyk-gateway/tyk.conf
+              subPath: tyk.conf
+            - name: config
+              mountPath: /opt/tyk-gateway/policies/policies.json
+              subPath: policies.json
+            - name: apis
+              mountPath: /opt/tyk-gateway/apps
+      volumes:
+        - name: config
+          configMap:
+            name: tyk-gateway-config
+        - name: apis
+          configMap:
+            name: tyk-gateway-apis
+---
+# Only the proxy port is exposed; the control API (9696) stays inside the pod
+apiVersion: v1
+kind: Service
+metadata:
+  name: tyk-gateway
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "pageview.selectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

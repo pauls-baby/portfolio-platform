@@ -48,3 +48,24 @@ services:
     secretEnv:
       DB_USER: { secret: stats-reader-credentials, key: username }
       DB_PASSWORD: { secret: stats-reader-credentials, key: password }
+
+# Tyk API gateway in front of the services (with Redis for its rate-limit counters)
+gateway:
+  image: tykio/tyk-gateway:v5.13.1
+  redisImage: redis:7.4-alpine
+  memory: 192Mi
+  # Public hostname for the Ingress. Empty = any host (local cluster, http://localhost:8080)
+  host: ""
+  # Name of a TLS secret for the host (set on Azure with cert-manager). Empty = plain HTTP
+  tlsSecret: ""
+  apis:
+    events:
+      listenPath: /events
+      target: http://pageview-ingest:8081
+      ratePerSecond: 20 # across all visitors; far above real traffic, low enough to blunt abuse
+      maxBodyBytes: 4096
+    stats:
+      listenPath: /stats
+      target: http://pageview-stats:8083
+      ratePerSecond: 20
+      maxBodyBytes: 0 # GET only, no body expected

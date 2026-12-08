@@ -1,0 +1,31 @@
+{{- $g := .Values.gateway }}
+{{- $ctx := dict "root" $ "name" "tyk-gateway" }}
+# Public entry point: Traefik (built into k3s) sends /events and /stats to the Tyk gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pageview
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+spec:
+  ingressClassName: traefik
+  {{- if and $g.host $g.tlsSecret }}
+  tls:
+    - hosts: [{{ $g.host | quote }}]
+      secretName: {{ $g.tlsSecret }}
+  {{- end }}
+  rules:
+    - {{- if $g.host }}
+      host: {{ $g.host | quote }}
+      {{- end }}
+      http:
+        paths:
+          {{- range $name, $api := $g.apis }}
+          - path: {{ $api.listenPath }}
+            pathType: Prefix
+            backend:
+              service:
+                name: tyk-gateway
+                port:
+                  name: http
+          {{- end }}

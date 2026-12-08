@@ -1,0 +1,69 @@
+# Kubernetes
+
+Everything that runs the pipeline on Kubernetes. Tested locally on [k3d](https://k3d.io) (k3s in Docker) and deployed the same way to k3s on the Azure VM.
+
+```
+browser → Traefik (Ingress) → Tyk gateway → pageview-ingest → Kafka (Strimzi) → pageview-writer → PostgreSQL (CloudNativePG)
+                                          → pageview-stats ─────────────────────────────────────────→ (read-only user)
+```
+
+Two layers, installed in order:
+
+| Layer | Folder | What it contains |
+|---|---|---|
+| Platform | [`platform/`](platform) | Strimzi and CloudNativePG operators, the Kafka cluster with the `page-views` topic, PostgreSQL with a writer and a read-only user |
+| Application | [`charts/pageview/`](charts/pageview) | Helm chart: the three services, the Tyk gateway with Redis, and the Ingress |
+
+## Namespaces
+
+| Namespace | Contents |
+|---|---|
+| `kafka` | Strimzi operator, Kafka cluster `events` |
+| `cnpg-system` | CloudNativePG operator |
+| `portfolio` | PostgreSQL cluster `pageviews-db`, the services, Tyk, Redis |
+
+## Local cluster
+
+Requires Docker, `kubectl`, `helm` and `k3d`.
+
+```bash
+# Cluster with one node; localhost:8080 goes to Traefik
+k3d cluster create portfolio --servers 1 --agents 0 -p "8080:80@loadbalancer"
+
+# Platform: operators (pinned versions), Kafka, PostgreSQL, generated passwords
+bash infra/k8s/platform/install.sh
+
+# Application
+helm upgrade --install pageview infra/k8s/charts/pageview --namespace portfolio --wait --timeout 5m
+```
+
+Try it:
+
+```bash
+curl -i -X POST localhost:8080/events -H 'Content-Type: text/plain' \
+  -d '{"path":"/","sessionId":"k8s-demo","ts":"2026-12-08T10:00:00Z"}'
+curl -s localhost:8080/stats/summary
+```
+
+Stop and start the cluster without losing data: `k3d cluster stop portfolio` / `k3d cluster start portfolio`. Delete it entirely: `k3d cluster delete portfolio`.
+
+## Chart settings
+
+Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
+
+| Value | Default | Purpose |
+|---|---|---|
+| `image.tag` | `latest` | image tag for all three services; pin a commit SHA for real deployments |
+| `gateway.host` | empty | public hostname for the Ingress (empty = any host) |
+| `gateway.tlsSecret` | empty | TLS certificate secret for that host (HTTPS) |
+| `gateway.apis.*.ratePerSecond` | `20` | gateway rate limit per API, across all clients |
+| `services.*.memory` | `384Mi` | memory request and limit per service |
+
+## Design notes
+
+- **Operators instead of hand-made StatefulSets.** Strimzi and CloudNativePG handle Kafka and PostgreSQL the way an expert would (configuration, restarts, certificates, users), from short declarative resources.
+- **Pinned versions.** Operator chart versions live in `install.sh`, images in the manifests and chart, so every cluster gets exactly the same software.
+- **No passwords in git.** CloudNativePG generates the writer's password; `install.sh` generates the read-only user's password inside the cluster; the chart generates Tyk's admin secret once and keeps it.
+- **Least privilege.** pageview-stats connects with a read-only database user. Pods run as non-root with no privilege escalation, all Linux capabilities dropped and (for the services) a read-only root filesystem.
+- **Gateway in front.** Tyk enforces rate limits and a request size limit before traffic reaches the JVMs; its admin API is on a port that is never exposed.
+- **Sized for one small VM.** Memory limits: services 384 MiB each, Kafka 768 MiB, PostgreSQL 256 MiB, Tyk 192 MiB, Redis 64 MiB.
