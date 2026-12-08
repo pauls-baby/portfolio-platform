@@ -18,6 +18,12 @@ export default function Architecture() {
       <path className="flow" d="M400 175 H370" />
       <path className="flow" d="M270 175 H240" />
 
+      {/* telemetry: every component reports traces and metrics (dotted, not part of the data flow) */}
+      <path
+        d="M165 75 C165 112 60 112 60 150"
+        style={{ fill: 'none', stroke: 'var(--muted)', strokeOpacity: 0.7, strokeWidth: 1.2, strokeDasharray: '2 4' }}
+      />
+
       <g className="node">
         <rect x="10" y="25" width="100" height="50" rx="10" />
         <text x="60" y="48">Portfolio</text>
@@ -54,8 +60,14 @@ export default function Architecture() {
         <text className="sub" x="190" y="189">pageview-stats</text>
       </g>
 
+      <g className="node">
+        <rect x="10" y="150" width="100" height="50" rx="10" style={{ strokeDasharray: '3 3' }} />
+        <text x="60" y="173">Grafana</text>
+        <text className="sub" x="60" y="189">OpenTelemetry</text>
+      </g>
+
       <text className="arch-note" x="270" y="235">
-        Spring Boot · Kubernetes · Helm · OpenTelemetry → Grafana · Terraform · Ansible
+        Spring Boot · Kubernetes · Helm · GitHub Actions · Terraform · Ansible
       </text>
     </svg>
   );
