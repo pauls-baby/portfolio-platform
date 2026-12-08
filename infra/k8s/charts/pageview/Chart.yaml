@@ -2,4 +2,4 @@ apiVersion: v2
 name: pageview
 description: Page-view pipeline services behind a Tyk API gateway
 type: application
-version: 0.2.0
+version: 0.3.0

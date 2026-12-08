@@ -69,3 +69,11 @@ gateway:
       target: http://pageview-stats:8083
       ratePerSecond: 20
       maxBodyBytes: 0 # GET only, no body expected
+
+# OpenTelemetry: services send traces and metrics to an in-cluster collector, which forwards them
+# to Grafana Cloud. Credentials live only in the secret below (created by hand, never in git).
+observability:
+  enabled: true
+  collectorImage: otel/opentelemetry-collector:0.158.0
+  environment: local # shown as deployment.environment in Grafana
+  grafanaSecret: grafana-cloud-otlp # keys: endpoint, basicAuth

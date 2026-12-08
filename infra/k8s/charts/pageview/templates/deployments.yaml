@@ -42,6 +42,21 @@ spec:
             - name: DB_URL
               value: {{ $.Values.database.url | quote }}
             {{- end }}
+            {{- if $.Values.observability.enabled }}
+            # Spring Boot exports traces and metrics over OTLP to the collector
+            - name: MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED
+              value: "true"
+            - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+              value: http://otel-collector:4318/v1/traces
+            - name: MANAGEMENT_TRACING_SAMPLING_PROBABILITY
+              value: "1.0" # keep every trace: traffic is tiny
+            - name: MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED
+              value: "true"
+            - name: MANAGEMENT_OTLP_METRICS_EXPORT_URL
+              value: http://otel-collector:4318/v1/metrics
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment={{ $.Values.observability.environment }}"
+            {{- end }}
             {{- range $name, $value := $svc.env }}
             - name: {{ $name }}
               value: {{ $value | quote }}

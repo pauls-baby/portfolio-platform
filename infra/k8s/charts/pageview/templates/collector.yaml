@@ -1,0 +1,109 @@
+{{- if .Values.observability.enabled }}
+{{- $o := .Values.observability }}
+{{- $ctx := dict "root" $ "name" "otel-collector" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-config
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+data:
+  config.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          http:
+            endpoint: 0.0.0.0:4318
+    processors:
+      # Drop data instead of crashing if the backend is slow or unreachable
+      memory_limiter:
+        check_interval: 1s
+        limit_mib: 100
+        spike_limit_mib: 25
+      batch: {}
+    exporters:
+      otlp_http/grafana:
+        endpoint: ${env:GRAFANA_OTLP_ENDPOINT}
+        headers:
+          Authorization: "Basic ${env:GRAFANA_BASIC_AUTH}"
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlp_http/grafana]
+        metrics:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [otlp_http/grafana]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "pageview.selectorLabels" $ctx | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "pageview.labels" $ctx | nindent 8 }}
+      annotations:
+        checksum/config: {{ $o.collectorImage | sha256sum }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: collector
+          image: {{ $o.collectorImage }}
+          args: ["--config=/conf/config.yaml"]
+          ports:
+            - name: otlp-http
+              containerPort: 4318
+          env:
+            - name: GRAFANA_OTLP_ENDPOINT
+              valueFrom:
+                secretKeyRef: { name: {{ $o.grafanaSecret }}, key: endpoint }
+            - name: GRAFANA_BASIC_AUTH
+              valueFrom:
+                secretKeyRef: { name: {{ $o.grafanaSecret }}, key: basicAuth }
+          resources:
+            requests: { memory: 128Mi, cpu: 20m }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            tcpSocket: { port: otlp-http }
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /conf
+      volumes:
+        - name: config
+          configMap:
+            name: otel-collector-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  labels:
+    {{- include "pageview.labels" $ctx | nindent 4 }}
+spec:
+  selector:
+    {{- include "pageview.selectorLabels" $ctx | nindent 4 }}
+  ports:
+    - name: otlp-http
+      port: 4318
+      targetPort: otlp-http
+{{- end }}
