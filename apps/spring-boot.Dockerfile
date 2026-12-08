@@ -3,7 +3,7 @@
 #   docker build -f ../spring-boot.Dockerfile -t pageview-ingest:local .     (inside apps/pageview-ingest)
 
 # ---- Stage 1: build the jar with Maven ----
-FROM eclipse-temurin:21-jdk AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS build
 WORKDIR /src
 
 # Dependencies first: this layer is reused as long as pom.xml doesn't change
