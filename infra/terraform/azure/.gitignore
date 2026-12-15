@@ -1,0 +1,5 @@
+# Local Terraform files; the lock file (.terraform.lock.hcl) IS committed
+.terraform/
+terraform.tfvars
+*.tfplan
+crash.log
