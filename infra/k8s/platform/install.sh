@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the platform layer into the current kubectl context:
-# the Strimzi and CloudNativePG operators, Kafka with its topic, and PostgreSQL.
+# the Strimzi and CloudNativePG operators, cert-manager, Kafka with its topic, and PostgreSQL.
 # Safe to re-run: every step creates or updates.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 # Pinned so every cluster (local k3d and the Azure VM) gets exactly the same versions
 STRIMZI_VERSION=1.3.1
 CNPG_VERSION=0.29.2
+CERT_MANAGER_VERSION=v1.21.3
 
 echo "==> Operators"
 helm upgrade --install strimzi oci://quay.io/strimzi-helm/strimzi-kafka-operator \
@@ -16,6 +17,14 @@ helm repo add cnpg https://cloudnative-pg.github.io/charts > /dev/null 2>&1 || t
 helm repo update cnpg > /dev/null
 helm upgrade --install cnpg cnpg/cloudnative-pg \
   --version "$CNPG_VERSION" --namespace cnpg-system --create-namespace --wait
+
+# cert-manager: gets free Let's Encrypt certificates for the public HTTPS address
+helm repo add jetstack https://charts.jetstack.io > /dev/null 2>&1 || true
+helm repo update jetstack > /dev/null
+helm upgrade --install cert-manager jetstack/cert-manager \
+  --version "$CERT_MANAGER_VERSION" --namespace cert-manager --create-namespace \
+  --set crds.enabled=true --wait
+kubectl apply -f cluster-issuer.yaml
 
 echo "==> Namespace and secrets"
 kubectl create namespace portfolio --dry-run=client -o yaml | kubectl apply -f -

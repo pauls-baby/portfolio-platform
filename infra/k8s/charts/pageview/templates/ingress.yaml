@@ -7,6 +7,11 @@ metadata:
   name: pageview
   labels:
     {{- include "pageview.labels" $ctx | nindent 4 }}
+  {{- if and $g.host $g.tlsSecret }}
+  annotations:
+    # cert-manager sees this and stores a Let's Encrypt certificate in the TLS secret
+    cert-manager.io/cluster-issuer: {{ $g.clusterIssuer }}
+  {{- end }}
 spec:
   ingressClassName: traefik
   {{- if and $g.host $g.tlsSecret }}

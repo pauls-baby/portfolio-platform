@@ -1,0 +1,17 @@
+# Let's Encrypt certificates for any Ingress annotated with
+#   cert-manager.io/cluster-issuer: letsencrypt
+# Proof of domain ownership: Let's Encrypt fetches a token over plain HTTP (port 80) through Traefik.
+# Only used on the public VM; on the local cluster nothing requests a certificate.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik

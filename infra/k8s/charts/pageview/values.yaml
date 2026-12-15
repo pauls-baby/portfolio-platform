@@ -56,8 +56,10 @@ gateway:
   memory: 192Mi
   # Public hostname for the Ingress. Empty = any host (local cluster, http://localhost:8080)
   host: ""
-  # Name of a TLS secret for the host (set on Azure with cert-manager). Empty = plain HTTP
+  # Name of the TLS secret for the host. Set together with host (on Azure) to serve HTTPS;
+  # cert-manager then fetches the certificate from the issuer below. Empty = plain HTTP.
   tlsSecret: ""
+  clusterIssuer: letsencrypt
   apis:
     events:
       listenPath: /events
