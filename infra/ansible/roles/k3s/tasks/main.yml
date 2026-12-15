@@ -1,0 +1,64 @@
+- name: Create k3s config directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+
+- name: Write k3s configuration
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  register: k3s_config
+
+- name: Check installed k3s version
+  ansible.builtin.command: k3s --version
+  register: k3s_installed
+  changed_when: false
+  failed_when: false
+
+- name: Download the k3s installer
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0755"
+
+- name: Install the pinned k3s version (only if missing or a different version)
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+  when: k3s_installed.rc != 0 or k3s_version not in k3s_installed.stdout
+  changed_when: true
+
+- name: Restart k3s if only its configuration changed
+  ansible.builtin.service:
+    name: k3s
+    state: restarted
+  when:
+    - k3s_config.changed
+    - k3s_installed.rc == 0
+    - k3s_version in k3s_installed.stdout
+
+- name: Wait until the node is Ready
+  ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
+  changed_when: false
+  retries: 5
+  delay: 10
+  register: k3s_ready
+  until: k3s_ready.rc == 0
+
+- name: Read the admin kubeconfig
+  ansible.builtin.slurp:
+    src: /etc/rancher/k3s/k3s.yaml
+  register: k3s_kubeconfig
+
+- name: Save kubeconfig on the laptop, pointing at the public DNS name
+  vars:
+    k3s_kubeconfig_text: "{{ k3s_kubeconfig.content | b64decode }}"
+    k3s_api_url: "https://{{ ansible_host }}:6443"
+  ansible.builtin.copy:
+    dest: "{{ k3s_kubeconfig_local }}"
+    content: "{{ k3s_kubeconfig_text | replace('https://127.0.0.1:6443', k3s_api_url) | replace(': default', ': portfolio-azure') }}"
+    mode: "0600"
+  delegate_to: localhost
+  become: false

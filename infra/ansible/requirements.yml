@@ -1,0 +1,5 @@
+# Ansible collections used by the tests (the playbooks only need ansible.builtin):
+#   ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: community.docker # container connection for tests/
+    version: ">=3.0.0"

@@ -1,0 +1,9 @@
+# Set to false only when testing in a container (no systemd, no kernel settings)
+base_manage_services: true
+
+base_packages:
+  - ca-certificates
+  - curl
+  - jq
+  - unattended-upgrades
+  - fail2ban

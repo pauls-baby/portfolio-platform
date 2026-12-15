@@ -1,0 +1,5 @@
+# Same k3s version as the local k3d cluster, so what was tested locally is what runs here
+k3s_version: v1.35.5+k3s1
+
+# Where the fetched kubeconfig is written on your laptop (relative to infra/ansible)
+k3s_kubeconfig_local: "{{ playbook_dir }}/../kubeconfig/portfolio-azure.yaml"

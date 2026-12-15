@@ -1,0 +1,5 @@
+# Managed by Ansible (roles/k3s)
+# The API certificate must also be valid for the public DNS name, so kubectl works from the laptop
+tls-san:
+  - "{{ ansible_host }}"
+write-kubeconfig-mode: "0600"

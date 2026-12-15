@@ -1,0 +1,26 @@
+# Runs the base role against a throwaway Ubuntu 24.04 container, to test it without any VM.
+#   docker run -d --name ansible-test ubuntu:24.04 sleep infinity
+#   ansible-playbook -i tests/docker-inventory.ini tests/base-in-docker.yml
+#   docker rm -f ansible-test
+- name: Test the base role in a container
+  hosts: test
+  gather_facts: false
+  vars:
+    base_manage_services: false # no systemd or kernel settings inside a container
+  pre_tasks:
+    - name: Install Python and the SSH server (present on a real VM, missing in the container image)
+      ansible.builtin.raw: apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 openssh-server > /dev/null
+      changed_when: true
+    - name: Gather facts
+      ansible.builtin.setup:
+  roles:
+    - base
+  post_tasks:
+    - name: Create the directory sshd needs (systemd does this on a real VM)
+      ansible.builtin.file:
+        path: /run/sshd
+        state: directory
+        mode: "0755"
+    - name: Check that SSH would accept the hardened configuration
+      ansible.builtin.command: sshd -t
+      changed_when: false

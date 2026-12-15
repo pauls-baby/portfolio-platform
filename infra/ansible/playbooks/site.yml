@@ -1,0 +1,8 @@
+# Turns a fresh Ubuntu VM into a single-node k3s cluster.
+#   ansible-playbook playbooks/site.yml        (from infra/ansible)
+- name: Prepare and install k3s
+  hosts: k3s
+  become: true
+  roles:
+    - base
+    - k3s

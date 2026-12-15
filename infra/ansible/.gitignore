@@ -1,0 +1,4 @@
+# Generated from Terraform outputs
+inventory/hosts.ini
+# kubeconfig fetched from the VM: it is an admin credential
+kubeconfig/
