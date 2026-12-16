@@ -1,4 +1,5 @@
 import Architecture from '@/components/Architecture';
+import LiveStats from '@/components/LiveStats';
 import TechIcon from '@/components/TechIcon';
 import Typer from '@/components/Typer';
 import {
@@ -259,6 +260,8 @@ export default function Home() {
             </div>
             <Architecture />
           </div>
+
+          <LiveStats />
 
           <div className="grid g3" style={{ marginTop: 22 }}>
             {projects.map((p, i) => (

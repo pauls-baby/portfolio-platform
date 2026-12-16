@@ -230,6 +230,34 @@ img[src$="/aws.svg"], img[src$="/kafka.svg"], img[src$="/nextjs.svg"] { filter: 
 .arch .flow { fill: none; stroke: var(--gold); stroke-opacity: .8; stroke-width: 1.6; stroke-dasharray: 4 7; animation: dash 1.6s linear infinite; }
 .arch .kafka rect { stroke: var(--gold); fill: rgba(201,164,92,.08); }
 .arch-note { fill: var(--muted); font-size: 11px; text-anchor: middle; font-family: var(--font-body); }
+/* Live statistics panel (components/LiveStats.tsx), below the featured project */
+.live-stats { margin-top: 24px; padding: 30px 36px; }
+.live-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
+.live-head > div { display: flex; align-items: center; gap: 10px; }
+.live-head h3 { font-size: 1.35rem; }
+.live-head p, .live-note { color: var(--muted); font-size: .92rem; margin: 0; }
+.live-note { margin-top: 16px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.live-dot.ok { background: var(--sage); box-shadow: 0 0 0 0 color-mix(in srgb, var(--sage) 60%, transparent); animation: live-pulse 2s infinite; }
+.live-dot.offline { background: var(--rose); }
+@keyframes live-pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.live-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0; }
+.live-numbers strong { display: block; font-family: var(--font-head); font-size: 2rem; font-weight: 700; letter-spacing: -.03em; color: var(--gold); }
+.live-numbers span { color: var(--muted); font-size: .85rem; }
+.live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.live-grid h4 { font-size: .82rem; font-weight: 500; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 12px; }
+.live-bars { width: 100%; height: 90px; }
+.live-bars rect { fill: color-mix(in srgb, var(--teal) 75%, transparent); }
+.live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.live-list li { display: grid; grid-template-columns: 110px 1fr 36px; align-items: center; gap: 10px; font-size: .88rem; }
+.live-list i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--blue) 70%, transparent); }
+.live-list b { font-weight: 500; text-align: right; color: var(--text); }
+@media (max-width: 760px) {
+  .live-grid { grid-template-columns: 1fr; }
+  .live-numbers strong { font-size: 1.6rem; }
+  .live-stats { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .live-dot.ok { animation: none; } }
 @keyframes dash { to { stroke-dashoffset: -22; } }
 .project { display: flex; flex-direction: column; }
 .project .chips.sm li { border-color: color-mix(in srgb, var(--accent, var(--gold)) 30%, transparent); }
