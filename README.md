@@ -4,6 +4,8 @@ Self-hosted, event-driven analytics behind my portfolio site. Everything is repr
 
 > **Status:** live on Azure. The website at [pauls-baby.pages.dev](https://pauls-baby.pages.dev) sends anonymous events through the pipeline to k3s on an ARM VM, and shows the results in a live panel. The backend runs on demand (demo-only hosting); when it is off, the website says so.
 
+**Set it up yourself:** [docs/SETUP.md](docs/SETUP.md) walks from a fresh clone to a running platform.
+
 ## How it works
 
 Every page view on the website travels through an event pipeline and ends up as visit statistics:
