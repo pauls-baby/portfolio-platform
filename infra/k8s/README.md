@@ -13,7 +13,7 @@ Two layers, installed in order:
 
 | Layer | Folder | What it contains |
 |---|---|---|
-| Platform | [`platform/`](platform) | Strimzi and CloudNativePG operators, the Kafka cluster with the `page-views` topic, PostgreSQL with a writer and a read-only user |
+| Platform | [`platform/`](platform) | Strimzi and CloudNativePG operators, cert-manager with a Let's Encrypt issuer, the Kafka cluster with the `page-views` topic, PostgreSQL with a writer and a read-only user |
 | Application | [`charts/pageview/`](charts/pageview) | Helm chart: the three services, the Tyk gateway with Redis, the OpenTelemetry collector, and the Ingress |
 
 ## Namespaces
@@ -22,6 +22,7 @@ Two layers, installed in order:
 |---|---|
 | `kafka` | Strimzi operator, Kafka cluster `events` |
 | `cnpg-system` | CloudNativePG operator |
+| `cert-manager` | cert-manager (HTTPS certificates on the public VM) |
 | `portfolio` | PostgreSQL cluster `pageviews-db`, the services, Tyk, Redis, OpenTelemetry collector |
 
 ## Local cluster
@@ -52,6 +53,10 @@ curl -s localhost:8080/stats/summary
 
 Stop and start the cluster without losing data: `k3d cluster stop portfolio` / `k3d cluster start portfolio`. Delete it entirely: `k3d cluster delete portfolio`.
 
+## On Azure
+
+The same two layers run on k3s on the Azure VM. From the repo root, `make platform` runs `install.sh` and `make app` installs the chart with the public name, HTTPS and the images of the newest service commit (see the [`Makefile`](../../Makefile)). The VM itself comes from [Terraform](../terraform/azure/README.md) and [Ansible](../ansible/README.md).
+
 ## Chart settings
 
 Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
@@ -60,7 +65,8 @@ Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
 |---|---|---|
 | `image.tag` | `latest` | image tag for all three services; pin a commit SHA for real deployments |
 | `gateway.host` | empty | public hostname for the Ingress (empty = any host) |
-| `gateway.tlsSecret` | empty | TLS certificate secret for that host (HTTPS) |
+| `gateway.tlsSecret` | empty | TLS secret for that host; with `host`, cert-manager fills it with a Let's Encrypt certificate (HTTPS) |
+| `gateway.clusterIssuer` | `letsencrypt` | cert-manager issuer used for that certificate |
 | `gateway.apis.*.ratePerSecond` | `20` | gateway rate limit per API, across all clients |
 | `services.*.memory` | `384Mi` | memory request and limit per service |
 | `observability.enabled` | `true` | OpenTelemetry collector and trace/metric export (needs the `grafana-cloud-otlp` secret) |
@@ -69,7 +75,8 @@ Main values in [`charts/pageview/values.yaml`](charts/pageview/values.yaml):
 ## Design notes
 
 - **Operators instead of hand-made StatefulSets.** Strimzi and CloudNativePG handle Kafka and PostgreSQL the way an expert would (configuration, restarts, certificates, users), from short declarative resources.
-- **Pinned versions.** Operator chart versions live in `install.sh`, images in the manifests and chart, so every cluster gets exactly the same software.
+- **Pinned versions.** Operator chart versions live in `install.sh`, images in the manifests and chart, so every cluster gets exactly the same software. On Azure the services are deployed by commit SHA, never `latest`.
+- **Automatic HTTPS.** cert-manager requests a Let's Encrypt certificate for the public name and renews it before it expires.
 - **No passwords in git.** CloudNativePG generates the writer's password; `install.sh` generates the read-only user's password inside the cluster; the chart generates Tyk's admin secret once and keeps it.
 - **Least privilege.** pageview-stats connects with a read-only database user. Pods run as non-root with no privilege escalation, all Linux capabilities dropped and (for the services) a read-only root filesystem.
 - **Gateway in front.** Tyk enforces rate limits and a request size limit before traffic reaches the JVMs; its admin API is on a port that is never exposed.

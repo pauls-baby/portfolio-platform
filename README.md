@@ -2,7 +2,7 @@
 
 Self-hosted, event-driven analytics behind my portfolio site. Everything is reproducible from code and runs on free tiers and student credits.
 
-> **Status:** the full pipeline runs on Kubernetes (local k3s cluster) with CI-built images, an API gateway and end-to-end tracing in Grafana Cloud. Next: deployment to Azure with Terraform and Ansible, then connecting the live website.
+> **Status:** the full pipeline runs on Kubernetes (local k3s cluster) with CI-built images, an API gateway and end-to-end tracing in Grafana Cloud. The Azure deployment (Terraform, Ansible, HTTPS) is written and checked; going live is next.
 
 ## How it works
 
@@ -21,11 +21,11 @@ flowchart LR
   gw & ingest & writer & stats -.->|OpenTelemetry| otel[Collector] -.-> grafana[Grafana Cloud]
 ```
 
-1. The website's tracker sends an anonymous page-view event (path, referrer, random per-tab session ID, time).
+1. The website's tracker sends anonymous events: page loads, which CV sections are read, and clicks on outbound links (path, referrer, random per-tab session ID, time).
 2. The **Tyk gateway** enforces rate and size limits and forwards it.
 3. **pageview-ingest** validates it and publishes it to Kafka, answering immediately.
 4. **pageview-writer** consumes the events and stores them in PostgreSQL, ignoring duplicates.
-5. **pageview-stats** serves totals, daily views and top pages from the database.
+5. **pageview-stats** serves totals, daily activity and top sections from the database, shown live in a panel on the website.
 
 Kafka decouples receiving from storing: if the database is down, events wait in Kafka and are stored once it is back, without losing any.
 
@@ -51,6 +51,8 @@ Details in [infra/observability](infra/observability/README.md).
 | [pageview-stats](apps/pageview-stats/README.md) | Read-only statistics API | Java 21, Spring Boot 4 |
 | [Kubernetes](infra/k8s/README.md) | Kafka, PostgreSQL, the services, gateway and collector | k3s, Helm, Strimzi, CloudNativePG, Tyk, Traefik |
 | [Observability](infra/observability/README.md) | Traces and metrics | OpenTelemetry, Grafana Cloud (Tempo, Prometheus) |
+| [Terraform (Azure)](infra/terraform/azure/README.md) | VM, network, firewall, DNS name, nightly shutdown | Terraform, Azure (ARM VM, remote state) |
+| [Ansible](infra/ansible/README.md) | Server hardening and k3s installation | Ansible |
 
 ## Repository layout
 
@@ -66,12 +68,15 @@ infra/
 │   ├── platform/              operators, Kafka, PostgreSQL (install script)
 │   └── charts/pageview/       Helm chart: services, Tyk, Redis, collector, Ingress
 ├── observability/grafana/     dashboard as code
-├── terraform/                 Cloudflare Pages project, Azure VM (next)
-├── ansible/                   server hardening and k3s (next)
-└── scripts/
+├── terraform/
+│   ├── cloudflare/            Cloudflare Pages project
+│   └── azure/                 VM, network, firewall
+├── ansible/                   server hardening and k3s, with a container test
+└── scripts/                   state bootstrap, Grafana secret
 .github/workflows/             CI: website deploy, service tests and multi-arch images
 docs/                          architecture decisions and screenshots
 compose.yaml                   local stack without Kubernetes
+Makefile                       deployment to Azure and the demo routine
 ```
 
 ## Run locally
@@ -96,6 +101,19 @@ helm upgrade --install pageview infra/k8s/charts/pageview --namespace portfolio 
 curl -s localhost:8080/stats/summary
 ```
 
+## Deploy to Azure
+
+One small ARM VM in Azure runs k3s with the same platform layer and Helm chart as the local cluster. The `Makefile` drives everything:
+
+```bash
+make deploy    # Terraform (VM) → Ansible (hardening, k3s) → platform → Grafana secret → app with HTTPS
+make down      # stop and deallocate the VM between demos: data kept, no compute cost
+make up        # start it again: same address, same data
+make status    # power state and a request to the live API
+```
+
+The backend runs on demand to save credit; a nightly auto-shutdown catches a forgotten VM. One-time setup and costs are in [infra/terraform/azure](infra/terraform/azure/README.md).
+
 ## Engineering choices
 
 - **Tested against real infrastructure.** Service tests start throwaway Kafka and PostgreSQL containers (Testcontainers), pinned to the same versions as the deployment.
@@ -106,6 +124,9 @@ curl -s localhost:8080/stats/summary
 - **Gateway in front.** Rate and size limits stop abuse before it reaches the JVMs; the gateway's admin API is never exposed.
 - **Observable by default.** OpenTelemetry traces cross HTTP, the gateway and Kafka; latency histograms feed percentile dashboards; health checks are excluded so real traffic stands out.
 - **Multi-architecture images.** CI builds for x86 and ARM, ready for the ARM VM on Azure.
+- **Infrastructure as code, end to end.** Terraform with remote, locked, versioned state; Ansible roles that can run repeatedly and are tested in a container; deployments pinned to the commit SHA CI built.
+- **Hardened and cost-aware cloud.** SSH keys only, admin ports open to one IP, fail2ban and daily security updates; demo-only hosting with a nightly shutdown.
+- **Privacy-friendly analytics.** No cookies, no IP addresses, no personal data; the website works the same with the backend switched off.
 
 ## Roadmap
 
@@ -115,4 +136,6 @@ curl -s localhost:8080/stats/summary
 - [x] CI: tests, multi-architecture images pushed to GitHub Container Registry
 - [x] Kubernetes: Helm chart, Strimzi (Kafka), CloudNativePG (PostgreSQL), Tyk gateway, Traefik Ingress
 - [x] Observability: OpenTelemetry traces and metrics into Grafana Cloud, dashboard as code
-- [ ] Azure: VM with Terraform, k3s with Ansible, HTTPS, website connected to the live pipeline
+- [x] Website analytics: sections read and outbound links, live statistics panel
+- [x] Azure as code: Terraform (VM, network, remote state), Ansible (hardening, k3s), cert-manager, Makefile
+- [ ] Go live on Azure and connect the website to the public pipeline

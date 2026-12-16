@@ -28,8 +28,9 @@ apps/portfolio/
 ├── components/
 │   ├── Architecture.tsx # diagram of the platform behind the site
 │   ├── ScrollFx.tsx     # scroll reveal, counters, progress bar, navbar, card spotlight
+│   ├── LiveStats.tsx    # live statistics panel, fed by the pipeline
 │   ├── TechIcon.tsx     # tech logo with graceful fallback
-│   ├── Tracker.tsx      # sends a page-view event to the backend
+│   ├── Tracker.tsx      # sends anonymous events to the backend
 │   └── Typer.tsx        # typing effect in the hero
 ├── public/
 │   ├── profile.jpg
@@ -75,7 +76,28 @@ The logos come from [devicon](https://devicon.dev) (MIT). They are committed to 
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_EVENTS_URL` | URL of the platform's ingest API. When set at build time, `Tracker` sends one page-view event per page (path, referrer, a random per-tab session ID, timestamp; no IP or personal data). When unset, nothing is sent. |
+| `NEXT_PUBLIC_EVENTS_URL` | URL of the platform's ingest API (`https://<host>/events`). When set, `Tracker` sends events (see below). When unset, nothing is sent. |
+| `NEXT_PUBLIC_STATS_URL` | URL of the statistics API (`https://<host>/stats`). When set, the Projects section shows the live statistics panel. When unset, the panel is hidden. |
+
+Both are read at build time. In CI they come from repository variables; locally from `.env.local` (not committed):
+
+```bash
+# apps/portfolio/.env.local - against the local k3d cluster
+NEXT_PUBLIC_EVENTS_URL=http://localhost:8080/events
+NEXT_PUBLIC_STATS_URL=http://localhost:8080/stats
+```
+
+## Analytics
+
+`Tracker` sends anonymous events: a path, the referrer, a random per-tab session ID and a timestamp. No IP address, no cookies, no personal data.
+
+| Event | Path |
+|---|---|
+| Page load | `/` |
+| A CV section reaches the middle of the screen (once per page load) | `/#about`, `/#experience`, `/#projects`, ... |
+| Click on a link leaving the site | `/out/github.com`, `/out/linkedin.com`, `/out/email` |
+
+`LiveStats` shows what the pipeline made of them: visitors, page loads (30 days), events today, a 30-day activity chart and which sections are read most. It refreshes every minute while the tab is visible. When the backend is switched off (demo-only hosting), it says so after a few seconds; the rest of the page is unaffected.
 
 ## Deployment
 
@@ -85,4 +107,5 @@ The `portfolio` workflow runs on pushes to `main` and on pull requests that chan
 
 - Dark night-blue theme with drifting colour glows; one accent colour per card.
 - All animations respect the visitor's "reduce motion" setting, and content stays visible without JavaScript.
-- No phone number or address on the public site.
+- No phone number or address on the public site; analytics are anonymous by design.
+- The site never depends on the backend: tracking fails silently and the statistics panel degrades to a note when the API is off.
