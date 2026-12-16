@@ -6,6 +6,14 @@ Self-hosted, event-driven analytics behind my portfolio site. Everything is repr
 
 **Set it up yourself:** [docs/SETUP.md](docs/SETUP.md) walks from a fresh clone to a running platform.
 
+## See it running
+
+| Live statistics on the website | One page view as a distributed trace |
+|---|---|
+| ![Live statistics panel on the website, computed by this pipeline](docs/images/live-stats-panel.jpg) | ![A page view traced through Tyk, pageview-ingest, Kafka and pageview-writer](docs/images/pageview-grafana-traces.jpg) |
+
+![Grafana dashboard of the page-view pipeline: traffic, latency, Kafka throughput, errors, memory](docs/images/pageview-grafana-dashboard.jpg)
+
 ## How it works
 
 Every page view on the website travels through an event pipeline and ends up as visit statistics:
@@ -29,21 +37,11 @@ flowchart LR
 4. **pageview-writer** consumes the events and stores them in PostgreSQL, ignoring duplicates.
 5. **pageview-stats** serves totals, daily activity and top sections from the database, shown live in a panel on the website.
 
-![Live statistics on the website, computed by this pipeline](docs/images/live-stats-panel.png)
-
 Kafka decouples receiving from storing: if the database is down, events wait in Kafka and are stored once it is back, without losing any.
 
 ## Observability
 
-Each page view is one distributed trace across the gateway, both services and Kafka:
-
-![A page view traced through Tyk, pageview-ingest, Kafka and pageview-writer](docs/images/pageview-grafana-traces.jpg)
-
-A Grafana dashboard, kept in the repo as code, shows traffic, latency percentiles, Kafka throughput, errors and memory:
-
-![Grafana dashboard of the page-view pipeline](docs/images/pageview-grafana-dashboard.jpg)
-
-Details in [infra/observability](infra/observability/README.md).
+Each page view is one distributed trace across the gateway, both services and Kafka, and a Grafana dashboard, kept in the repo as code, shows traffic, latency percentiles, Kafka throughput, errors and memory (screenshots in [See it running](#see-it-running)). Details in [infra/observability](infra/observability/README.md).
 
 ## Components
 
