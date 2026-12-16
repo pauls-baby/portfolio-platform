@@ -52,6 +52,14 @@
     src: /etc/rancher/k3s/k3s.yaml
   register: k3s_kubeconfig
 
+- name: Create the local kubeconfig directory
+  ansible.builtin.file:
+    path: "{{ k3s_kubeconfig_local | dirname }}"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  become: false
+
 - name: Save kubeconfig on the laptop, pointing at the public DNS name
   vars:
     k3s_kubeconfig_text: "{{ k3s_kubeconfig.content | b64decode }}"
