@@ -26,7 +26,7 @@ variable "prefix" {
 }
 
 variable "vm_size" {
-  description = "Standard_B2ps_v2: 2 ARM vCPUs, 4 GiB RAM. Standard_B4ps_v2 doubles both (and the price)."
+  description = "Standard_B2ps_v2: 2 ARM vCPUs, 8 GiB RAM. Standard_B2pls_v2 has 4 GiB and costs less."
   type        = string
   default     = "Standard_B2ps_v2"
 }

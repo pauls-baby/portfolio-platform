@@ -2,7 +2,7 @@
 
 Self-hosted, event-driven analytics behind my portfolio site. Everything is reproducible from code and runs on free tiers and student credits.
 
-> **Status:** the full pipeline runs on Kubernetes (local k3s cluster) with CI-built images, an API gateway and end-to-end tracing in Grafana Cloud. The Azure deployment (Terraform, Ansible, HTTPS) is written and checked; going live is next.
+> **Status:** live on Azure. The website at [pauls-baby.pages.dev](https://pauls-baby.pages.dev) sends anonymous events through the pipeline to k3s on an ARM VM, and shows the results in a live panel. The backend runs on demand (demo-only hosting); when it is off, the website says so.
 
 ## How it works
 
@@ -26,6 +26,8 @@ flowchart LR
 3. **pageview-ingest** validates it and publishes it to Kafka, answering immediately.
 4. **pageview-writer** consumes the events and stores them in PostgreSQL, ignoring duplicates.
 5. **pageview-stats** serves totals, daily activity and top sections from the database, shown live in a panel on the website.
+
+![Live statistics on the website, computed by this pipeline](docs/images/live-stats-panel.png)
 
 Kafka decouples receiving from storing: if the database is down, events wait in Kafka and are stored once it is back, without losing any.
 
@@ -138,4 +140,4 @@ The backend runs on demand to save credit; a nightly auto-shutdown catches a for
 - [x] Observability: OpenTelemetry traces and metrics into Grafana Cloud, dashboard as code
 - [x] Website analytics: sections read and outbound links, live statistics panel
 - [x] Azure as code: Terraform (VM, network, remote state), Ansible (hardening, k3s), cert-manager, Makefile
-- [ ] Go live on Azure and connect the website to the public pipeline
+- [x] Live on Azure: k3s on an ARM VM, HTTPS with Let's Encrypt, website connected to the public pipeline
