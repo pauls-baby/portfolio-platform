@@ -143,3 +143,9 @@ The backend runs on demand to save credit; a nightly auto-shutdown catches a for
 - [x] Website analytics: sections read and outbound links, live statistics panel
 - [x] Azure as code: Terraform (VM, network, remote state), Ansible (hardening, k3s), cert-manager, Makefile
 - [x] Live on Azure: k3s on an ARM VM, HTTPS with Let's Encrypt, website connected to the public pipeline
+
+**Next**, among other ideas:
+
+- [ ] Alerting in Grafana: errors, a writer falling behind on Kafka, no events while the backend is up
+- [ ] Image vulnerability scanning in CI
+- [ ] MLOps components on the same platform
