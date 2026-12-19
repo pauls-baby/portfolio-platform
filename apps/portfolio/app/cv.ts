@@ -15,7 +15,7 @@ export const profile = {
   intro:
     'Three years of engineering at a BillDesk subsidiary in payments, most of it on CI/CD, observability and cloud infrastructure. I turn infrastructure into code, pipelines into routine and metrics into answers.',
   summary:
-    'Software engineer moving into DevOps and platform engineering. At Hatio Innovations (a BillDesk subsidiary) I spent about a year as a full-stack developer, then built CI/CD pipelines, observability (Prometheus, Grafana, Loki, OpenTelemetry, Jaeger) and secrets management (AWS Secrets Manager) for a Kafka microservices platform up to UAT, and conducted large-scale load testing for a Spring Batch system. I am completing an M.Sc. in Automation & Robotics at TU Dortmund (graduating April 2027) and building a fully reproducible platform behind this website.',
+    'Software engineer moving into DevOps and platform engineering. At Hatio Innovations (a BillDesk subsidiary) I spent about a year as a full-stack developer, then worked on AWS: CI/CD pipelines, Helm deployments to Kubernetes (EKS), observability and secrets management for a 40+ service Kafka platform up to UAT, plus large-scale load testing of a Spring Batch system. I am completing an M.Sc. in Automation & Robotics at TU Dortmund (graduating April 2027) and building a fully reproducible platform behind this website.',
 };
 
 // Words cycled in the hero: "I build …"
@@ -58,10 +58,10 @@ export const tech: { name: string; icon: string }[] = [
   { name: 'Next.js', icon: `${I}/nextjs.svg` },
 ];
 export const skills = [
-  { group: 'Cloud & Infrastructure', emoji: '☁️', color: 'var(--c1)', items: ['AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'Helm', 'Tyk'] },
+  { group: 'Cloud & Infrastructure', emoji: '☁️', color: 'var(--c1)', items: ['Linux', 'AWS (EKS)', 'Azure', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'Helm', 'Tyk'] },
   { group: 'CI/CD', emoji: '🚀', color: 'var(--c2)', items: ['Git', 'GitLab CI/CD', 'GitHub Actions'] },
   { group: 'Monitoring & Observability', emoji: '📈', color: 'var(--c3)', items: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Jaeger', 'Loki'] },
-  { group: 'Programming & Data', emoji: '🧩', color: 'var(--c4)', items: ['Java (Spring Boot / Batch)', 'Python', 'PyTorch', 'TypeScript', 'Kafka', 'Debezium', 'PostgreSQL', 'Linux'] },
+  { group: 'Programming & Data', emoji: '🧩', color: 'var(--c4)', items: ['Java (Spring Boot / Batch)', 'Python', 'Bash', 'PyTorch', 'TypeScript', 'Kafka', 'Debezium', 'PostgreSQL'] },
 ];
 
 export const experience = [
@@ -74,9 +74,10 @@ export const experience = [
       {
         title: 'Kafka microservices platform (reached UAT)',
         bullets: [
-          'One of a 4-person DevOps team supporting ~60 developers. Built and maintained GitLab CI/CD pipelines and Docker image builds for 40+ Spring Boot/Kafka microservices across dev, test and UAT.',
-          'Designed the observability stack (Prometheus, Grafana, Loki, OpenTelemetry, Jaeger) and alerting across dev, test and UAT.',
-          'Integrated AWS Secrets Manager with IAM/RBAC-based access control for those services running on Kubernetes (EKS).',
+          'One of a 4-person DevOps team supporting ~60 developers. Built GitLab CI/CD pipelines, Docker builds and Helm charts deploying 40+ Spring Boot/Kafka microservices to Kubernetes (EKS) across dev, test and UAT.',
+          'Designed the observability stack and alerting (Amazon Managed Prometheus, Grafana, Loki, OpenTelemetry, Jaeger): managed backends, with self-hosted collection agents on EKS.',
+          'Configured the EKS clusters (node groups, namespaces, IAM roles for service accounts) and integrated AWS Secrets Manager with RBAC.',
+          'Tackled message loss and duplicates with retry and dead-letter topics, idempotent producers and consumers, and partition/replication settings.',
         ],
       },
       {
@@ -89,7 +90,7 @@ export const experience = [
         title: 'Architecture & enablement',
         bullets: [
           'Evaluated API gateway and logging solutions (Tyk, Kong, AWS API Gateway, WSO2, KrakenD; OpenSearch vs. Loki), built a full-feature Tyk proof of concept and demoed it to engineering leadership. Tyk and Loki were adopted.',
-          'Researched Kafka architecture and best practices, including retry and dead-letter topic patterns. Presented recommendations to management and helped developers apply them in event-driven services.',
+          'Documented my DevOps work in the company wiki as a reference for developers and architects.',
         ],
       },
       {
@@ -102,7 +103,7 @@ export const experience = [
 
 export const featured = {
   name: 'Portfolio Platform',
-    status: 'Live',
+  status: 'Live',
   description:
     'The infrastructure behind this website: page views pass a Tyk API gateway, flow through Kafka and are stored in PostgreSQL by three Spring Boot services on Kubernetes (Strimzi, CloudNativePG, Helm). It runs on k3s on an Azure ARM VM, provisioned with Terraform and configured with Ansible, with HTTPS from cert-manager. Every request is traced end to end with OpenTelemetry, with traces and metrics in Grafana Cloud (Tempo, Prometheus) and the dashboard kept as code; CI tests against real containers and builds multi-arch images. Still growing: alerting, image scanning and MLOps are among the next additions.',
   tags: ['Kubernetes', 'Helm', 'Kafka', 'Spring Boot', 'Tyk', 'OpenTelemetry', 'Grafana', 'Prometheus', 'GitHub Actions', 'Terraform', 'Ansible'],
