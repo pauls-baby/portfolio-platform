@@ -237,6 +237,8 @@ img[src$="/aws.svg"], img[src$="/kafka.svg"], img[src$="/nextjs.svg"] { filter: 
 .live-head h3 { font-size: 1.35rem; }
 .live-head p, .live-note { color: var(--muted); font-size: .92rem; margin: 0; }
 .live-note { margin-top: 16px; }
+.live-link { display: block; margin-top: 10px; color: var(--gold); font-weight: 600; text-decoration: none; }
+.live-link:hover { text-decoration: underline; }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .live-dot.ok { background: var(--sage); box-shadow: 0 0 0 0 color-mix(in srgb, var(--sage) 60%, transparent); animation: live-pulse 2s infinite; }
 .live-dot.offline { background: var(--rose); }

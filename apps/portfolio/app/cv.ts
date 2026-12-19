@@ -5,7 +5,7 @@ export const profile = {
   firstName: 'Pauls',
   title: 'DevOps / Platform Engineer',
   location: 'Dortmund, Germany',
-  availability: 'Available full-time from June 2027',
+  availability: 'Available full-time from May 2027',
   mobility: 'Open to relocation & remote',
   email: 'paulsbaby46@gmail.com',
   linkedin: 'https://www.linkedin.com/in/pauls-baby/',

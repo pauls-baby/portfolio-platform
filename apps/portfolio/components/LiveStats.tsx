@@ -77,9 +77,13 @@ export default function LiveStats() {
       <div className="live-head">
         <div>
           <span className={`live-dot ${state}`} aria-hidden="true" />
-          <h3>Live from this pipeline</h3>
+          <h3>{state === 'offline' ? 'Pipeline offline' : 'Live from this pipeline'}</h3>
         </div>
-        <p>Your visit just travelled through it: gateway → Kafka → PostgreSQL → this panel.</p>
+        <p>
+          {state === 'offline'
+            ? 'Normally your visit travels through it: gateway → Kafka → PostgreSQL → this panel.'
+            : 'Your visit just travelled through it: gateway → Kafka → PostgreSQL → this panel.'}
+        </p>
       </div>
 
       {state === 'loading' && <p className="live-note">Asking the cluster…</p>}
@@ -88,6 +92,14 @@ export default function LiveStats() {
         <p className="live-note">
           The demo backend is switched off right now to save cloud credit. It runs on demand. Ask me for a live
           walkthrough.
+          <a
+            className="live-link"
+            href="https://github.com/pauls-baby/portfolio-platform#see-it-running"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+          Screenshots: live panel, Tempo trace and Prometheus dashboard in Grafana →
+          </a>
         </p>
       )}
 
