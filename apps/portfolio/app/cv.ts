@@ -15,7 +15,7 @@ export const profile = {
   intro:
     'Three years of engineering at a BillDesk subsidiary in payments, most of it on CI/CD, observability and cloud infrastructure. I turn infrastructure into code, pipelines into routine and metrics into answers.',
   summary:
-    'Software engineer moving into DevOps and platform engineering. At Hatio Innovations (a BillDesk subsidiary) I spent a year as a full-stack developer, then built CI/CD pipelines, observability (Prometheus, Grafana, Loki, OpenTelemetry, Jaeger) and secrets management (AWS Secrets Manager) for a Kafka microservices platform up to UAT, and conducted large-scale load testing for a Spring Batch system. I am completing an M.Sc. in Automation & Robotics at TU Dortmund (graduating June 2027) and building a fully reproducible platform behind this website.',
+    'Software engineer moving into DevOps and platform engineering. At Hatio Innovations (a BillDesk subsidiary) I spent about a year as a full-stack developer, then built CI/CD pipelines, observability (Prometheus, Grafana, Loki, OpenTelemetry, Jaeger) and secrets management (AWS Secrets Manager) for a Kafka microservices platform up to UAT, and conducted large-scale load testing for a Spring Batch system. I am completing an M.Sc. in Automation & Robotics at TU Dortmund (graduating April 2027) and building a fully reproducible platform behind this website.',
 };
 
 // Words cycled in the hero: "I build …"
@@ -60,7 +60,7 @@ export const tech: { name: string; icon: string }[] = [
 export const skills = [
   { group: 'Cloud & Infrastructure', emoji: '☁️', color: 'var(--c1)', items: ['AWS', 'Terraform', 'Ansible', 'Docker', 'Kubernetes', 'Helm', 'Tyk'] },
   { group: 'CI/CD', emoji: '🚀', color: 'var(--c2)', items: ['Git', 'GitLab CI/CD', 'GitHub Actions'] },
-  { group: 'Monitoring & Observability', emoji: '📈', color: 'var(--c3)', items: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Jaeger', 'Fluent Bit', 'Loki'] },
+  { group: 'Monitoring & Observability', emoji: '📈', color: 'var(--c3)', items: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Jaeger', 'Loki'] },
   { group: 'Programming & Data', emoji: '🧩', color: 'var(--c4)', items: ['Java (Spring Boot / Batch)', 'Python', 'PyTorch', 'TypeScript', 'Kafka', 'Debezium', 'PostgreSQL', 'Linux'] },
 ];
 
@@ -167,7 +167,7 @@ export const education = [
   {
     degree: 'M.Sc. Automation & Robotics',
     school: 'TU Dortmund University',
-    period: '10/2024 – 06/2027 (expected)',
+    period: '10/2024 – 04/2027 (expected)',
     emoji: '🤖',
     detail:
       'Thesis: linking mouse visual-cortex recordings (Allen Brain Observatory dataset) to lunar crater detection (DeepMoon, LROC imagery) through frozen deep neural network features.',

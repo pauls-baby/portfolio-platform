@@ -12,10 +12,10 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://pauls-baby.pages.dev'),
   title: 'Pauls Baby — DevOps / Platform Engineer',
   description:
-    'DevOps / Platform Engineer: AWS, Kubernetes, Terraform, CI/CD and observability. 3 years at a BillDesk subsidiary; M.Sc. at TU Dortmund. Available full-time from June 2027.',
+    'DevOps / Platform Engineer: AWS, Kubernetes, Terraform, CI/CD and observability. 3 years at a BillDesk subsidiary; M.Sc. at TU Dortmund. Available full-time from May 2027.',
   openGraph: {
     title: 'Pauls Baby — DevOps / Platform Engineer',
-    description: 'AWS · Kubernetes · CI/CD · Observability. Available full-time from June 2027.',
+    description: 'AWS · Kubernetes · CI/CD · Observability. Available full-time from May 2027.',
     url: 'https://pauls-baby.pages.dev',
     type: 'profile',
     images: ['/profile.jpg'],

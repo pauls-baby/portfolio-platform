@@ -155,7 +155,7 @@ export default function Home() {
             <div className="facts reveal" style={delay(200)}>
               {[
                 ['Based in', profile.location],
-                ['Availability', 'Full-time from June 2027'],
+                ['Availability', 'Full-time from May 2027'],
                 ['Mobility', profile.mobility],
                 ['Languages', 'English C1 · German B1'],
               ].map(([label, value]) => (
@@ -321,7 +321,7 @@ export default function Home() {
             Let&apos;s build something <span className="accent">reliable</span>.
           </h2>
           <p className="lead">
-            I&apos;m looking for a full-time DevOps, Platform or Cloud Engineering role from June 2027 — in Germany,
+            I&apos;m looking for a full-time DevOps, Platform or Cloud Engineering role from May 2027 — in Germany,
             elsewhere in Europe, or remote.
           </p>
           <div className="cta">
