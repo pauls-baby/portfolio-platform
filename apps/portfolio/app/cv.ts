@@ -7,7 +7,7 @@ export const profile = {
   location: 'Dortmund, Germany',
   availability: 'Available full-time from May 2027',
   mobility: 'Open to relocation & remote',
-  email: 'paulsbaby46@gmail.com',
+  email: 'paulsbaby2418@gmail.com',
   linkedin: 'https://www.linkedin.com/in/pauls-baby/',
   github: 'https://github.com/pauls-baby',
   photo: '/profile.jpg', // file in apps/portfolio/public/
